@@ -11,10 +11,12 @@ const pin = (o = {}) => ({ id: 'pin-1', name: 'Easter', kind: 'pin', state: 'app
   collection: { id: 'gid://shopify/Collection/77', title: 'Easter Deals' }, products: [], hidden: [], start: 1000, end: 50 * 60_000, ...o });
 
 function sourcesShop({ ids = ['1', '2', '3', '4', '5'], async = false, shareable = false } = {}) {
-  const shop = { ids: [...ids], incl: new Set(), excl: new Set(), queue: [], calls: [] };
+  const shop = { ids: [...ids], incl: new Set(), excl: new Set(), queue: [], calls: [], deleted: new Set() };
+  shop.deleteProduct = (id) => { shop.deleted.add(id); shop.ids = shop.ids.filter((x) => x !== id); shop.incl.delete(id); shop.excl.delete(id); };
   const apply = (fn) => (async ? shop.queue.push(fn) : fn());
   shop.flush = () => { shop.queue.splice(0).forEach((fn) => fn()); }; // 模拟 Shopify 在后台算完
   shop.gql = async (ctx, q, v) => {
+    if (q.includes('nodes(ids: $ids)')) return { nodes: v.ids.map((id) => shop.deleted.has(id.split('/').pop()) ? null : { id }) };
     if (q.includes('collection(id: $id)')) {
       return { collection: { id: v.id, title: 'Easter Deals', sortOrder: 'MANUAL', ruleSet: { appliedDisjunctively: false },
         sources: [{ __typename: 'CollectionConditionsSource', id: 'gid://shopify/CollectionConditionsSource/9', shareable, inclusion: { conditions: [{ __typename: 'C' }] } }],
@@ -26,6 +28,7 @@ function sourcesShop({ ids = ['1', '2', '3', '4', '5'], async = false, shareable
       const [part] = Object.keys(cond).filter((k) => k !== 'id');
       const [op] = Object.keys(cond[part]);
       const list = cond[part][op].map((x) => x.productId.split('/').pop());
+      if (list.some((id) => shop.deleted.has(id))) return { collectionUpdate: { userErrors: [{ message: 'Product does not exist' }] } };
       shop.calls.push([part, op, list]);
       apply(() => {
         for (const id of list) {
@@ -48,6 +51,43 @@ function sourcesShop({ ids = ['1', '2', '3', '4', '5'], async = false, shareable
   return shop;
 }
 const stateWith = (p) => ({ pins: [p], campaigns: [], colState: {} });
+
+test('已结束计划的历史加入/排除产品已删除：跳过无效写入，完整还原有效产品并保留历史依据', async () => {
+  const shop = sourcesShop(); const state = stateWith(pin({ products: [P(99), P(4)], hidden: [P(2), P(5)] }));
+  await alignCollections({}, state, { now: 2000, gql: shop.gql });
+  const snapshot = [...state.colState['77'].snapshot];
+  shop.deleteProduct('99'); shop.deleteProduct('2'); const before = shop.calls.length; const history = [];
+  const rep = await alignCollections({}, state, { now: 60 * 60_000, gql: shop.gql, record: (...args) => history.push(args) });
+  assert.deepEqual(rep.failures, []); assert.deepEqual(rep.restored[0].missing.sort(), ['2', '99']);
+  assert.deepEqual(shop.ids, ['1', '3', '4', '5']); assert.equal(state.colState['77'], undefined);
+  assert.equal(shop.calls.slice(before).some(([, , ids]) => ids?.includes('99') || ids?.includes('2')), false);
+  assert.deepEqual(snapshot, ['1', '2', '3', '4', '5']); assert.match(history[0][2].why, /跳过 2 个/);
+  assert.equal(state.pins[0].products[0].id, P(99).id);
+});
+
+test('无法核对产品存在性时保留整份还原状态，不发任何写入', async () => {
+  for (const response of [new Error('fetch failed'), { nodes: [] }, { nodes: [{ id: P(1).id }, { id: P(2).id }] }]) {
+    const shop = sourcesShop(); const state = stateWith(pin({ products: [P(99)], hidden: [P(2)] }));
+    await alignCollections({}, state, { now: 2000, gql: shop.gql });
+    const before = structuredClone(state.colState); const writes = shop.calls.length;
+    const gql = async (...args) => { if (args[1].includes('nodes(ids: $ids)')) { if (response instanceof Error) throw response; return response; } return shop.gql(...args); };
+    const rep = await alignCollections({}, state, { now: 60 * 60_000, gql });
+    assert.equal(rep.failures.length, 1); assert.deepEqual(state.colState, before); assert.equal(shop.calls.length, writes);
+  }
+});
+
+test('异步还原等待期间保留已跳过商品的依据，完成后不会再次还原或重报', async () => {
+  const shop = sourcesShop({ async: true }); const state = stateWith(pin({ products: [P(99), P(4)], hidden: [P(2)] }));
+  await alignCollections({}, state, { now: 2000, gql: shop.gql }); shop.flush(); shop.deleteProduct('99');
+  const first = await alignCollections({}, state, { now: 60 * 60_000, gql: shop.gql });
+  assert.deepEqual(first.failures, []); assert.deepEqual(state.colState['77'].restoreMissing, ['99']);
+  shop.flush();
+  const second = await alignCollections({}, state, { now: 61 * 60_000, gql: shop.gql });
+  assert.deepEqual(second.restored[0].missing, ['99']); assert.deepEqual(shop.ids, ['1', '2', '3', '4', '5']);
+  const before = shop.calls.length;
+  const third = await alignCollections({}, state, { now: 62 * 60_000, gql: shop.gql });
+  assert.deepEqual(third.restored, []); assert.deepEqual(third.failures, []); assert.equal(shop.calls.length, before);
+});
 
 test('带条件的 Collection:Collection 外的产品加进「单独加的产品」,不显示的加进「排除」,顺序真的改,条件不动', async () => {
   const shop = sourcesShop();

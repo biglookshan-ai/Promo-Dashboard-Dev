@@ -1,0 +1,152 @@
+{
+  "status": "deployed-and-verified",
+  "checkedAt": "2026-12-10T02:11:22.865Z",
+  "timezone": "Asia/Shanghai",
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:c459b1d81917ba19fc17b99fd63d918927f7c3ee19e219d669cd434de9632001",
+  "build": "sorting-recovery-20261210",
+  "tests": {
+    "workspace": 345,
+    "passed": 345,
+    "isolatedRelatedTests": 55
+  },
+  "price": {
+    "checkedAt": "2026-12-10T02:09:17.623Z",
+    "plans": 78,
+    "statuses": {
+      "ended": 52,
+      "running": 22,
+      "done": 4
+    },
+    "vault": 508,
+    "variantsRequested": 508,
+    "variantsFound": 508,
+    "vaultPriceMismatches": [],
+    "pendingIntents": 0,
+    "existingHolds": 0,
+    "wouldWrite": 0,
+    "wouldHoldOnSweep": 0,
+    "wouldHoldOnPriceChange": 0,
+    "missingInPlannedOperations": 0,
+    "mutationsSent": 0,
+    "snapshotBytesUnchanged": true
+  },
+  "collection": {
+    "title": "Thypoch",
+    "products": 46,
+    "originalOrderRestored": true,
+    "membershipUnchanged": true,
+    "plan": "Thypoch Black Friday",
+    "skippedDeletedProduct": "14859926995322",
+    "reorderMoves": 13,
+    "membershipMutations": 0,
+    "restoreStateCleared": true,
+    "historyLog": {
+      "at": 1796868487566,
+      "action": "down",
+      "kind": "pin",
+      "title": "Thypoch",
+      "by": "定时器",
+      "note": "「Thypoch Black Friday」结束,Collection 顺序已还原；跳过 1 个店里已查不到的产品（14859926995322）"
+    }
+  },
+  "observedDistinctSchedulerRuns": 3,
+  "observedPeriod": {
+    "from": "2026-12-10T02:08:47.063Z",
+    "to": "2026-12-10T02:11:22.865Z"
+  },
+  "samples": [
+    {
+      "at": "2026-12-10T02:08:47.063Z",
+      "build": "sorting-recovery-20261210",
+      "priceEngine": {
+        "lastRun": 1796868487576,
+        "lastSweep": 1796868299880,
+        "lastError": null,
+        "lastWrites": 0
+      },
+      "scheduler": {
+        "lastRun": 1796868487566,
+        "lastError": null,
+        "lastChanges": 0,
+        "lastCollectionFailures": 0
+      },
+      "pendingIntents": 0,
+      "holds": 0,
+      "restoreState": null
+    },
+    {
+      "at": "2026-12-10T02:10:16.744Z",
+      "build": "sorting-recovery-20261210",
+      "priceEngine": {
+        "lastRun": 1796868602578,
+        "lastSweep": 1796868602578,
+        "lastError": null,
+        "lastWrites": 0
+      },
+      "scheduler": {
+        "lastRun": 1796868602569,
+        "lastError": null,
+        "lastChanges": 0,
+        "lastCollectionFailures": 0
+      },
+      "pendingIntents": 0,
+      "holds": 0,
+      "restoreState": null
+    },
+    {
+      "at": "2026-12-10T02:11:22.865Z",
+      "build": "sorting-recovery-20261210",
+      "priceEngine": {
+        "lastRun": 1796868662579,
+        "lastSweep": 1796868602578,
+        "lastError": null,
+        "lastWrites": 0
+      },
+      "scheduler": {
+        "lastRun": 1796868662571,
+        "lastError": null,
+        "lastChanges": 0,
+        "lastCollectionFailures": 0
+      },
+      "pendingIntents": 0,
+      "holds": 0,
+      "restoreState": null
+    }
+  ],
+  "hashes": {
+    "planHash": {
+      "before": "eb98c3a1b521adce9d832722b629f8e9ce0338acedaa2dbaa0880ded82e09d8d",
+      "after": "eb98c3a1b521adce9d832722b629f8e9ce0338acedaa2dbaa0880ded82e09d8d",
+      "unchanged": true
+    },
+    "vaultBaseHash": {
+      "before": "0fd78b64135ed34f7133ccc63d30a09c33b30bd86e625ce67b3e53281f4de400",
+      "after": "0fd78b64135ed34f7133ccc63d30a09c33b30bd86e625ce67b3e53281f4de400",
+      "unchanged": true
+    },
+    "pinHash": {
+      "before": "6e0249b6e7898f9b9dad482d81cca73da2a7789a4da1517186bbe76d79830c42",
+      "after": "6e0249b6e7898f9b9dad482d81cca73da2a7789a4da1517186bbe76d79830c42",
+      "unchanged": true
+    }
+  },
+  "appAndBackupReady": true,
+  "restarts": 0,
+  "backupContainerAndVolumesUnchanged": true,
+  "publishedFilesMatchManifest": true,
+  "currentAndOldProxyHealth": {
+    "httpStatus": 200,
+    "build": "sorting-recovery-20261210"
+  },
+  "backup": {
+    "at": "2026-12-10T02:08:03.340Z",
+    "ok": true,
+    "offVolume": false,
+    "files": 17
+  },
+  "backupLimitation": "Local backups healthy; Guangzhou independent off-volume backup remains pending in the separate migration workflow.",
+  "productionPriceMutationsByThisRelease": 0,
+  "manualBusinessJsonEdits": 0,
+  "runtimeErrorLines": 0,
+  "authorization": "User explicitly approved repair in this chat on 2026-12-10."
+}

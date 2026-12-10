@@ -179,6 +179,21 @@ export function membershipOps(ctx, cid, via, srcId, gql) {
 // 我们加进去的都出现了、排除的都不见了 = Shopify 已经算完
 const settled = (added, removed, ids) => added.every((id) => ids.includes(id)) && !removed.some((id) => ids.includes(id));
 
+// 结束还原时，历史记录里的产品可能已经被删除。先只读核对，不能把已删除的
+// 产品继续交给加减成员接口，否则整份还原会每分钟卡在同一个错误上。
+async function existingProducts(ctx, ids, gql) {
+  const unique = [...new Set(ids.map(nid))]; const found = new Set();
+  for (let i = 0; i < unique.length; i += CHUNK) {
+    const part = unique.slice(i, i + CHUNK);
+    const d = await gql(ctx, 'query($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { id } } }', { ids: part.map(pgid) });
+    if (!Array.isArray(d?.nodes) || d.nodes.length !== part.length || d.nodes.some((n, j) => n !== null && n?.id !== pgid(part[j]))) {
+      throw new Error('无法核对还原产品，保留记录等待下一轮重试');
+    }
+    for (const n of d.nodes) if (n) found.add(nid(n.id));
+  }
+  return found;
+}
+
 // 跑一轮:把每个合集对齐到「这一刻该有的样子」。state.colState 记每个合集的接管情况。
 //   返回 { applied:[], restored:[], holds:[], failures:[], skipped:[] }
 const DAY = 86400_000;
@@ -271,8 +286,12 @@ export async function alignCollections(ctx, state, { now = Date.now(), gql, reco
           removed: toExclude.length, added: toInclude.length, back: toUnexclude.length, front, via, pending: pendingNow });
       } else {
         // 没有清单生效了 → 还原:排除的放回来、我们加进去的拿掉、顺序照快照
-        const undoAdded = st.restoring ? (st.undoAdded || []) : (st.added || []);
-        const undoRemoved = st.restoring ? (st.undoRemoved || []) : (st.removed || []);
+        const originalAdded = st.restoring ? (st.undoAdded || []) : (st.added || []);
+        const originalRemoved = st.restoring ? (st.undoRemoved || []) : (st.removed || []);
+        const existing = await existingProducts(ctx, [...originalAdded, ...originalRemoved], gql);
+        const undoAdded = originalAdded.filter((id) => existing.has(nid(id)));
+        const undoRemoved = originalRemoved.filter((id) => existing.has(nid(id)));
+        const missing = [...new Set([...(st.restoreMissing || []), ...[...originalAdded, ...originalRemoved].filter((id) => !existing.has(nid(id)))])];
         if (!st.restoring && ops) { await ops.unexclude(undoRemoved); await ops.uninclude(undoAdded); }
         const changed = !st.restoring && (undoAdded.length || undoRemoved.length);
         const col2 = changed ? await readCollection(ctx, cid, gql) : col;
@@ -284,11 +303,12 @@ export async function alignCollections(ctx, state, { now = Date.now(), gql, reco
         const mv = movesFor(col2.ids, [...back, ...stillAdded]);
         await reorder(ctx, cid, mv, gql);
         if (!done && !st.restoring) { // 第一次还原、Shopify 还没算完:记下来,下一轮再排一次
-          Object.assign(st, { restoring: now, undoAdded, undoRemoved, added: [], removed: [], pinId: null });
+          Object.assign(st, { restoring: now, undoAdded, undoRemoved, restoreMissing: missing, added: [], removed: [], pinId: null });
           continue;
         }
-        record(cid, back, { why: st.released ? `「${st.pinName}」结束(顺序之前交回给后台,只复原加 / 移出的产品)` : `「${st.pinName}」结束,还原`, title: col.title, pin: st.pinName });
-        rep.restored.push({ collection: cid, title: col.title, pin: st.pinName, moved: mv.length, added: undoRemoved.length, removed: undoAdded.length, ...(st.released ? { keptOrder: true } : {}) });
+        const missingNote = missing.length ? `；跳过 ${missing.length} 个店里已查不到的产品（${missing.join('、')}）` : '';
+        record(cid, back, { why: (st.released ? `「${st.pinName}」结束(顺序之前交回给后台,只复原加 / 移出的产品)` : `「${st.pinName}」结束,还原`) + missingNote, title: col.title, pin: st.pinName });
+        rep.restored.push({ collection: cid, title: col.title, pin: st.pinName, moved: mv.length, added: undoRemoved.length, removed: undoAdded.length, ...(missing.length ? { missing } : {}), ...(st.released ? { keptOrder: true } : {}) });
         delete state.colState[cid];
       }
     } catch (e) {

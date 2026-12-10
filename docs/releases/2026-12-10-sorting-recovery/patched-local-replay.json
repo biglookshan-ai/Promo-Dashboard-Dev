@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-10T01:56:43.259Z",
+  "mode": "patched local replay using live read-only snapshot",
+  "shopifyMutationsSent": 0,
+  "restored": [
+    {
+      "collection": "671222366586",
+      "title": "Thypoch",
+      "pin": "Thypoch Black Friday",
+      "moved": 13,
+      "added": 0,
+      "removed": 0,
+      "missing": [
+        "14859926995322"
+      ]
+    }
+  ],
+  "plannedMembershipMutations": 0,
+  "plannedReorderMoves": 13,
+  "plansUnchanged": true,
+  "historyRecords": 1,
+  "restorationCompleted": true
+}

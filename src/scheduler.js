@@ -26,7 +26,7 @@ export function logColReport(state, col, by, now = Date.now()) {
   for (const a of col.applied) appendLog(state, { at: now, action: 'up', kind: 'pin', title: a.title, by,
     note: `按「${a.pin}」排了店里的 Collection:${a.moved} 个产品换位置${a.added ? `、${a.added} 个加进 Collection` : ''}${a.removed ? `、${a.removed} 个临时移出` : ''}${a.back ? `、${a.back} 个加回来` : ''}` });
   for (const r of col.restored) appendLog(state, { at: now, action: 'down', kind: 'pin', title: r.title, by,
-    note: `「${r.pin}」结束,${r.keptOrder ? 'Collection 顺序保持后台改过的样子(之前选了保留)' : 'Collection 顺序已还原'}${r.added ? `(${r.added} 个产品加回 Collection)` : ''}` });
+    note: `「${r.pin}」结束,${r.keptOrder ? 'Collection 顺序保持后台改过的样子(之前选了保留)' : 'Collection 顺序已还原'}${r.added ? `(${r.added} 个产品加回 Collection)` : ''}${r.missing?.length ? `；跳过 ${r.missing.length} 个店里已查不到的产品（${r.missing.join('、')}）` : ''}` });
   for (const h of col.holds) if (h.fresh) appendLog(state, { at: now, action: 'failure', kind: 'pin', title: h.title, by,
     note: '有人在 Shopify 后台手动改过这个 Collection 的顺序 —— 已暂停接管,不覆盖别人的改动' });
   for (const f of col.failures) appendLog(state, { at: now, action: 'failure', kind: 'pin', title: f.collection || 'Collection 排序', note: f.message, by });
@@ -62,7 +62,6 @@ export function runOnce(shop, { now = Date.now(), token = getToken(shop), setSta
     }
     for (const c of changes) appendLog(state, { at: now, action: c.to === 'ACTIVE' ? 'up' : 'down', kind: c.kind, title: c.title, note: '定时器自动' + (c.to === 'ACTIVE' ? '上线' : '下线'), by: '定时器' });
     for (const f of failures) appendLog(state, { at: now, action: 'failure', kind: f.kind || 'system', title: f.title || '定时器', note: f.message, by: '定时器' });
-    state.scheduler = { lastRun: now, lastError: failures[0]?.message || null, lastChanges: changes.length };
     if (token) await dropPinPromo({ shop, token }, state, { now, gql });
 
     const extra = []; // Collection 排序 / 联合推广出的问题,和下面的通知一起交给通知中心
@@ -107,6 +106,9 @@ export function runOnce(shop, { now = Date.now(), token = getToken(shop), setSta
       if (tb.error && tb.error !== prevErr) appendLog(state, { at: now, action: 'failure', kind: 'banner', title: '主题编辑器里的备用 Banner', note: tb.error, by: '定时器' });
     }
 
+    // Collection 排序也属于定时任务，不能让总状态在它持续失败时仍显示正常。
+    state.scheduler = { lastRun: now, lastError: failures[0]?.message || col.failures[0]?.message || null,
+      lastChanges: changes.length, lastCollectionFailures: col.failures.length };
     // 通知:发给谁 / 发群还是私信 / 马上还是合进每天 10:00 的汇总,由通知中心按规则定
     const opts = { appUrl: state.appUrl || '', now };
     const msgs = [...schedulerEvents(state, { changes, failures }, opts), ...digestEvents(state, opts), ...extra];

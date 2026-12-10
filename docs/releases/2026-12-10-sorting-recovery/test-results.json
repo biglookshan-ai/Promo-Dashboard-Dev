@@ -1,0 +1,20 @@
+{
+  "currentWorkspace": {
+    "tests": 345,
+    "pass": 345,
+    "fail": 0
+  },
+  "isolatedRepairBranch": {
+    "tests": 55,
+    "pass": 55,
+    "fail": 0
+  },
+  "imageRuntime": {
+    "node": "v22.23.5",
+    "build": "sorting-recovery-20261210",
+    "filesVerified": 3,
+    "serverStarted": false
+  },
+  "publishedSourceFiles": 3,
+  "priceEngineSourceChanged": false
+}

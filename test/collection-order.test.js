@@ -71,8 +71,9 @@ test('同一个 Collection 几份清单同时生效:开始最晚的赢', () => {
 
 // ---- 整轮(假 Shopify)----
 function fakeShop({ ids = ['1', '2', '3', '4', '5'], sortOrder = 'MANUAL', automated = false } = {}) {
-  const shop = { ids: [...ids], calls: [] };
+  const shop = { ids: [...ids], calls: [], deleted: new Set() };
   shop.gql = async (ctx, q, v) => {
+    if (q.includes('nodes(ids: $ids)')) return { nodes: v.ids.map((id) => shop.deleted.has(id.split('/').pop()) ? null : { id }) };
     if (q.includes('collection(id: $id)')) {
       return { collection: { id: v.id, title: 'Flash Sale', sortOrder, ruleSet: automated ? { appliedDisjunctively: false } : null,
         products: { nodes: shop.ids.map((id) => ({ id: `gid://shopify/Product/${id}` })), pageInfo: { hasNextPage: false, endCursor: null } } } };
@@ -97,6 +98,18 @@ function fakeShop({ ids = ['1', '2', '3', '4', '5'], sortOrder = 'MANUAL', autom
   return shop;
 }
 const stateWith = (p) => ({ pins: [p], campaigns: [], colState: {} });
+
+test('还原跳过已删除的临时移出产品，其余顺序照快照恢复，计划本身保留', async () => {
+  const shop = fakeShop(); const p = pin({ products: [P(4)], hidden: [P(5)], start: 1000, end: 2000 });
+  const state = stateWith(p);
+  await alignCollections({}, state, { now: 1500, gql: shop.gql });
+  shop.deleted.add('5'); const before = shop.calls.length;
+  const rep = await alignCollections({}, state, { now: 3000, gql: shop.gql });
+  assert.deepEqual(rep.failures, []); assert.deepEqual(rep.restored[0].missing, ['5']);
+  assert.deepEqual(shop.ids, ['1', '2', '3', '4']);
+  assert.equal(shop.calls.slice(before).some(([op]) => op === 'add'), false);
+  assert.equal(state.colState['99'], undefined); assert.deepEqual(p.hidden, [P(5)]);
+});
 
 test('整轮:到点真的改 Collection → 结束自动还原', async () => {
   const shop = fakeShop();

@@ -20,6 +20,16 @@ const fakeShopify = () => {
   return { calls, setStatus: async (ctx, id, status) => { calls.push({ id, status }); return status; } };
 };
 
+test('Collection 持续失败反映在定时任务状态，下一轮成功后清除', async () => {
+  seed({ pins: [], callouts: [], sortFlags: {}, colState: {} });
+  const empty = () => ({ applied: [], restored: [], holds: [], failures: [], skipped: [], sortOn: [], sortOff: [] });
+  const opts = { themeBanners: null, token: 'x', send: async () => {}, sendDm: async () => {} };
+  await runOnce(SHOP, { ...opts, now: T, collections: async () => ({ ...empty(), failures: [{ collection: '99', message: 'Product does not exist' }] }) });
+  let s = store.load(SHOP); assert.equal(s.scheduler.lastError, 'Product does not exist'); assert.equal(s.scheduler.lastCollectionFailures, 1);
+  await runOnce(SHOP, { ...opts, now: T + 60_000, collections: async () => empty() });
+  s = store.load(SHOP); assert.equal(s.scheduler.lastError, null); assert.equal(s.scheduler.lastCollectionFailures, 0);
+});
+
 test('到点上线:已批准且到开始时间的切成 ACTIVE,并记日志', async () => {
   seed({ banners: [{ id: 'b1', kind: 'banner', state: 'approved', title: 'New Lens', start: T, end: null, shopifyId: 'gid://shopify/Metaobject/1', syncedStatus: 'DRAFT' }] });
   const f = fakeShopify();

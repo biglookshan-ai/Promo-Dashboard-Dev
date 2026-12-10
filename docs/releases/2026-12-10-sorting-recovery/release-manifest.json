@@ -1,0 +1,14 @@
+{
+  "build": "sorting-recovery-20261210",
+  "baseImage": "ghcr.io/biglookshan-ai/promotion-sealos:daily-highlights-20261126",
+  "baseImageId": "sha256:e5f2198fb1259d6e6a542dd7f52fe96089da20999d8cd121ebe02cadd846339a",
+  "files": {
+    "src/collection-order.js": "66b0c15ce5740146959eacd9e0c1589326985d602ed9225a5824577acaa8a8c3",
+    "src/scheduler.js": "1b708703ded1db0966d2716d7739f29a4feb754e3bb11939acb33c4d0f6318b8",
+    "src/shopify.js": "605a2e31d4d7c55262494dea0ffceab7bb616a755a90df52f0dd26f77e914d1e"
+  },
+  "targetTag": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion:sorting-recovery-20261210",
+  "productionPriceFilesChanged": false,
+  "digest": "sha256:c459b1d81917ba19fc17b99fd63d918927f7c3ee19e219d669cd434de9632001",
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:c459b1d81917ba19fc17b99fd63d918927f7c3ee19e219d669cd434de9632001"
+}
