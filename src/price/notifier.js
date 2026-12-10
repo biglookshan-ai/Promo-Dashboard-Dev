@@ -127,7 +127,7 @@ export function reportMessages(state, rep, { now = Date.now(), members = [] } = 
   for (const c of rep.collections || []) {
     const ps = collPlans(c.collectionId);
     out.push({ ev: 'price.collection', path: ps.length === 1 ? planPath(ps[0].id) : '/price', related: [...new Set(ps.flatMap((p) => relatedOf(p, members)))],
-      data: { collection: `${c.title}:加入 ${c.added} 个、移出 ${c.removed} 个产品`, plan: ps.map((p) => p.name).join('、') } });
+      data: { name: c.title || '未命名 Collection', collection: `${c.title || '未命名 Collection'}：加入 ${c.added} 个、移出 ${c.removed} 个产品` } });
   }
   // 被接管(有人手动改价 / 原价不比活动价高):一个计划一条
   const holds = new Map();

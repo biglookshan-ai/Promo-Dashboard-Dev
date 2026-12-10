@@ -1,0 +1,12 @@
+{
+  "cause": "Build context code files created with mode0600, copied as root; runtime node user could not read notify-catalog.js (EACCES).",
+  "impact": "First notification-only release could not start; backend briefly unavailable and its timers paused. Existing Shopify prices and persistent data retained.",
+  "rollback": "Restored sorting-recovery-20261210; service ready by 2026-12-10T03:23:57Z.",
+  "priceVerificationAfterRollback": {
+    "variants": 508,
+    "mismatches": 0,
+    "pendingWrites": 0
+  },
+  "correction": "Explicit0644 mode and COPY --chown=1000:1000 for code; corrected image passed runtime validation as UID1000 before deployment.",
+  "processCorrection": "Await complete container check result before applying deployment changes."
+}

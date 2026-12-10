@@ -1,0 +1,10 @@
+{
+  "baseImage": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:c459b1d81917ba19fc17b99fd63d918927f7c3ee19e219d669cd434de9632001",
+  "targetTag": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion:collection-notification-20261210-v2",
+  "build": "collection-notification-20261210-v2",
+  "files": {
+    "src/price/notifier.js": "5011ba60d40ab4fe92e53ec367004bbe91109b751d06e21eabef640ef3e30087",
+    "src/notify-catalog.js": "017c0ba9f418c6133e0c6501ae6a15abe74d36454b7fd631aa86dc22fe72acc0"
+  },
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:06fc038ef19baee4302d0df15d19501575de8fcc492978bca65252386cc330ff"
+}

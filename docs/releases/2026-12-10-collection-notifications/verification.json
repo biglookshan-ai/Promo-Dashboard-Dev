@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-10T03:26:28.516Z",
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:06fc038ef19baee4302d0df15d19501575de8fcc492978bca65252386cc330ff",
+  "preview": {
+    "card": {
+      "title": "🗂 Collection 已更新 · Holiday Deals",
+      "color": "blue",
+      "rows": [
+        {
+          "label": "Collection",
+          "value": "Holiday Deals：加入 1 个、移出 0 个产品"
+        }
+      ]
+    },
+    "summary": "Holiday Deals：加入 1 个、移出 0 个产品",
+    "pendingCollectionCards": 0,
+    "manualNotificationsSent": 0,
+    "businessWrites": 0
+  },
+  "dataHashesUnchanged": true,
+  "sourceHashesMatch": true,
+  "pendingIntents": 0,
+  "holds": 0,
+  "engine": {
+    "lastRun": 1796873153224,
+    "lastSweep": 1796873114700,
+    "lastError": null,
+    "lastWrites": 0
+  },
+  "scheduler": {
+    "lastRun": 1796873153214,
+    "lastError": null,
+    "lastChanges": 0,
+    "lastCollectionFailures": 0
+  },
+  "build": "collection-notification-20261210-v2",
+  "tests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "filesChanged": [
+    "src/price/notifier.js",
+    "src/notify-catalog.js"
+  ],
+  "ready": true,
+  "restarts": 0,
+  "actualPrices": {
+    "checkedAt": "2026-12-10T03:26:49.116Z",
+    "variantsFound": 508,
+    "vaultPriceMismatches": [],
+    "wouldWrite": 0,
+    "pendingIntents": 0,
+    "existingHolds": 0,
+    "snapshotBytesUnchanged": false,
+    "mutationsSent": 0
+  }
+}

@@ -93,7 +93,7 @@ const PRICE_EVENTS = [
   pev('control', { name: '手动暂停 / 继续 / 提前结束', desc: '有人在改价页点了这些按钮', title: '⏸ 改价计划暂停 / 继续', color: 'grey', fields: ['plan', 'action', 'note', 'actor'], avail: [...PB, 'action', 'note', 'actor'], self: true }),
   pev('hold', { level: 'problem', name: '改价被接管', desc: '有人在后台手动改了价,或原价已不比活动价高:app 暂停接管这些产品,要在「受管产品」里选怎么处理', title: '⚠️ 有产品暂停接管,等你处理', color: 'red', fields: ['plan', 'holds', 'note'], avail: ['plan', 'holds', 'reason', 'note', 'owner'], buttons: ['vault', 'open', 'app'], sample: { ...SAMPLE_PRICE, note: '这些产品 app 不会再动,请在「改价 → 受管产品」里选择处理方式' } }),
   pev('failure', { level: 'problem', name: '改价失败', desc: '同一个错误一小时只报一次,下一分钟自动重试', title: '❌ 改价失败', color: 'red', fields: ['plan', 'failures', 'note'], avail: ['plan', 'failures', 'note', 'owner'] }),
-  pev('collection', { name: 'Collection 加入 / 移出产品', desc: '改价期间把产品加进 / 移出 Collection', title: '🗂 Collection 已更新', color: 'blue', fields: ['collection', 'plan'], avail: ['collection', 'plan', 'note'] }),
+  pev('collection', { name: 'Collection 加入 / 移出产品', desc: '标题显示 Collection 名称，正文显示这次加入 / 移出的产品数量', title: '🗂 Collection 已更新', color: 'blue', fields: ['collection'], avail: ['collection', 'note'], sample: { name: 'Holiday Deals', collection: 'Holiday Deals：加入 1 个、移出 0 个产品' } }),
   pev('gone', { level: 'problem', name: 'Collection 被删除了', desc: '计划设了加进这个 Collection,但它在店里不存在了', title: '🗂 Collection 已被删除', color: 'orange', fields: ['collection', 'plan', 'note'], avail: ['collection', 'plan', 'note'] }),
   pev('moved', { name: '时间跟着活动改了', desc: '跟随活动的计划,活动改时间后跟着改', title: '🕑 改价时间跟着活动改了', color: 'blue', fields: ['plan', 'campaign', 'time'], avail: PB }),
   pev('recovered', { name: '中途中断,已核对补记', desc: '服务器重启等原因中断,恢复后核对过价格', title: 'ℹ️ 改价中途中断,已核对补记', color: 'blue', fields: ['plan', 'note'], avail: ['plan', 'note'] }),
@@ -169,6 +169,8 @@ export function renderCard(ev, style, data = {}, { url = (p) => p, path = '/' } 
 // 一条的简短说明(合成一张卡片 / 汇总里用):名称 + 后面一两个信息
 export function briefLine(ev, style, data = {}) {
   const s = style || defaultStyle(ev);
+  // Collection 的名称和变动数量放在同一字段，合并/汇总时也要保留数量。
+  if (ev.key === 'price.collection' && data.collection) return String(data.collection);
   const subj = subjOf(data);
   const rest = s.fields.filter((k) => !['name', 'plan', 'collection'].includes(k) && !FIELDS[k]?.list).map((k) => valueOf(data[k])).filter((v) => v && !Array.isArray(v)).slice(0, 2);
   const list = s.fields.map((k) => data[k]).find((v) => Array.isArray(v) && v.length);
