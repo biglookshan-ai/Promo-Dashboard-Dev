@@ -1,0 +1,46 @@
+{
+  "status": "prepared-not-deployed",
+  "observedAt": "2026-12-11T00:48:01.818Z",
+  "failure1": {
+    "kind": "Cloudflare DNS resolution",
+    "http": 409,
+    "errorCode": 1001,
+    "atBeijing": "2026-12-11T05:21:50+08:00",
+    "recoveredReadHttp": 200,
+    "historicalFetchFailureRootCauseStillUnknown": true
+  },
+  "failure2": {
+    "plan": "Blazar",
+    "pinId": "pin-74uh6qe",
+    "missingProduct": "6927211888719",
+    "location": "hidden list",
+    "title": "BLAZAR (Great Joy) 1.8X Anamorphic Dual Lens Bundle 35mm/50mm/85mm PL&EF/RF/L/E Mount",
+    "publishedValidProducts": 15,
+    "localListsRetained": true
+  },
+  "plannedChange": {
+    "fullTests": 349,
+    "targetedBranchTests": 36,
+    "schemaValidation": true,
+    "runtime": {
+      "node": "v22.23.5",
+      "uid": 1000,
+      "filesVerified": 4,
+      "allModulesImported": true,
+      "browserScriptSyntax": true,
+      "authoredListsPreserved": true,
+      "invalidReferenceSkipped": true,
+      "cfDnsReadRetriesVerified": true,
+      "productionMutationsSent": 0
+    },
+    "publishPositionsChanged": 7,
+    "membershipChanged": false,
+    "priceEngineChanged": false,
+    "productionMutationsSent": 0
+  },
+  "publicationGate": "Confirm saved Blazar ordering; restore Sealos administrative access (existing credential rejected Unauthorized, token expiration does not indicate expiry).",
+  "sources": [
+    "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1001/",
+    "https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/metaobjectUpsert"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "status": "deployed-and-verified",
+  "baseImage": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:06fc038ef19baee4302d0df15d19501575de8fcc492978bca65252386cc330ff",
+  "build": "pin-reference-guard-20261211",
+  "targetTag": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion:pin-reference-guard-20261211",
+  "files": {
+    "src/shopify.js": "03f6b916b3dba9aa9ef5f36dac2696914ef8d8379aa42b16012466e5a5e7b83f",
+    "src/sync.js": "ebc8bfc0a915b494c889221f2e00ad147d59f4ea7a4f546ede3e6a5707610586",
+    "src/scheduler.js": "2fd120f2d1ec27bce0934e6ed2b8b7111598f9d0ff5e16fa4bc5d3b010a6b7fe",
+    "public/schedule.js": "b059eb2581a2dab4a8dc54bbd4bb4fe58f8c910c4a70bdeb5259683c1a75000f"
+  },
+  "baseFiles": {
+    "src/shopify.js": "605a2e31d4d7c55262494dea0ffceab7bb616a755a90df52f0dd26f77e914d1e",
+    "src/sync.js": "cefbe7f418f894b3736a965c34067d72443f30ad72d5a2c23e725ce9f80a2c08",
+    "src/scheduler.js": "1b708703ded1db0966d2716d7739f29a4feb754e3bb11939acb33c4d0f6318b8",
+    "public/schedule.js": "2d8e410c70cafd5789b9517aa72343e10f20cf9b2372c6a4f1cc16702c59e0dc"
+  },
+  "publicSourceReconstruction": "Extract public/schedule.js from baseImage and apply public-warning.patch; existing daily-repeat features are already present in that image.",
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:fec2e598fbaec15cd1c7f82477c56362cededb860e435fa76c8bd904d11b5bf2",
+  "verifiedAt": "2026-12-11T03:18:43.726Z"
+}

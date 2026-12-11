@@ -1,46 +1,114 @@
 {
-  "status": "prepared-not-deployed",
-  "observedAt": "2026-12-11T00:48:01.818Z",
-  "failure1": {
-    "kind": "Cloudflare DNS resolution",
-    "http": 409,
-    "errorCode": 1001,
-    "atBeijing": "2026-12-11T05:21:50+08:00",
-    "recoveredReadHttp": 200,
-    "historicalFetchFailureRootCauseStillUnknown": true
-  },
-  "failure2": {
-    "plan": "Blazar",
-    "pinId": "pin-74uh6qe",
-    "missingProduct": "6927211888719",
-    "location": "hidden list",
-    "title": "BLAZAR (Great Joy) 1.8X Anamorphic Dual Lens Bundle 35mm/50mm/85mm PL&EF/RF/L/E Mount",
-    "publishedValidProducts": 15,
-    "localListsRetained": true
-  },
-  "plannedChange": {
-    "fullTests": 349,
-    "targetedBranchTests": 36,
-    "schemaValidation": true,
-    "runtime": {
-      "node": "v22.23.5",
-      "uid": 1000,
-      "filesVerified": 4,
-      "allModulesImported": true,
-      "browserScriptSyntax": true,
-      "authoredListsPreserved": true,
-      "invalidReferenceSkipped": true,
-      "cfDnsReadRetriesVerified": true,
-      "productionMutationsSent": 0
+  "status": "deployed-and-verified",
+  "verifiedAt": "2026-12-11T03:18:43.726Z",
+  "displayTimezone": "Asia/Shanghai",
+  "build": "pin-reference-guard-20261211",
+  "image": "harbor.gzg.sealos.run/ns-dzvz8efs/promotion@sha256:fec2e598fbaec15cd1c7f82477c56362cededb860e435fa76c8bd904d11b5bf2",
+  "userConfirmedSavedOrder": true,
+  "publishedPositionsChanged": 7,
+  "publishedProducts": 15,
+  "publishedOrderMatchesSaved": true,
+  "collectionProductCount": 54,
+  "collectionMembershipAndOrderUnchanged": true,
+  "authoredListsUnchanged": true,
+  "missingProductRefPreserved": "6927211888719",
+  "redSyncErrorCleared": true,
+  "missingReferenceWarningPresent": true,
+  "distinctSchedulerRunsObserved": 2,
+  "noRepeatedFullPublication": true,
+  "runtimeSamples": [
+    {
+      "at": "2026-12-11T03:17:46.917Z",
+      "pinSyncedAt": 1796959011730,
+      "publishedProducts": 15,
+      "publishedOrderMatchesSaved": true,
+      "collectionProducts": 54,
+      "collectionMembershipAndOrderUnchanged": true,
+      "authoredListsUnchanged": true,
+      "syncError": null,
+      "syncWarning": "店里已查不到 1 个产品，已跳过写入店铺；清单记录仍保留：不显示名单：BLAZAR (Great Joy) 1.8X Anamorphic Dual Lens Bundle 35mm/50mm/85mm PL&EF/RF/L/E Mount",
+      "scheduler": {
+        "lastRun": 1796959011730,
+        "lastError": null,
+        "lastChanges": 0,
+        "lastCollectionFailures": 0
+      },
+      "priceEngine": {
+        "lastRun": 1796959011739,
+        "lastSweep": 1796959011739,
+        "lastError": null,
+        "lastWrites": 0
+      },
+      "pendingIntents": 0,
+      "holds": 0,
+      "filesMatch": true,
+      "ready": true,
+      "restarts": 0
     },
-    "publishPositionsChanged": 7,
-    "membershipChanged": false,
-    "priceEngineChanged": false,
-    "productionMutationsSent": 0
+    {
+      "at": "2026-12-11T03:18:43.726Z",
+      "pinSyncedAt": 1796959011730,
+      "publishedProducts": 15,
+      "publishedOrderMatchesSaved": true,
+      "collectionProducts": 54,
+      "collectionMembershipAndOrderUnchanged": true,
+      "authoredListsUnchanged": true,
+      "syncError": null,
+      "syncWarning": "店里已查不到 1 个产品，已跳过写入店铺；清单记录仍保留：不显示名单：BLAZAR (Great Joy) 1.8X Anamorphic Dual Lens Bundle 35mm/50mm/85mm PL&EF/RF/L/E Mount",
+      "scheduler": {
+        "lastRun": 1796959066732,
+        "lastError": null,
+        "lastChanges": 0,
+        "lastCollectionFailures": 0
+      },
+      "priceEngine": {
+        "lastRun": 1796959066742,
+        "lastSweep": 1796959011739,
+        "lastError": null,
+        "lastWrites": 0
+      },
+      "pendingIntents": 0,
+      "holds": 0,
+      "filesMatch": true,
+      "ready": true,
+      "restarts": 0
+    }
+  ],
+  "price": {
+    "checkedAt": "2026-12-11T03:17:47.251Z",
+    "plans": 78,
+    "vault": 508,
+    "variantsFound": 508,
+    "vaultPriceMismatches": [],
+    "wouldWrite": 0,
+    "pendingIntents": 0,
+    "existingHolds": 0,
+    "snapshotBytesUnchanged": false,
+    "mutationsSent": 0
   },
-  "publicationGate": "Confirm saved Blazar ordering; restore Sealos administrative access (existing credential rejected Unauthorized, token expiration does not indicate expiry).",
-  "sources": [
-    "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1001/",
-    "https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/metaobjectUpsert"
-  ]
+  "tests": {
+    "complete": 349,
+    "targetedBranch": 36,
+    "schemaVersion": "2026-07",
+    "schemaValid": true,
+    "nonRootRuntimeVerified": true
+  },
+  "backup": {
+    "filesVerified": 17,
+    "sha256": "0b39ec284197b200a9854af1e12f18fee4d2b30a9eca765ef25844e994962f5d",
+    "allFilesMatch": true,
+    "at": "2026-12-11T03:12:07.056Z",
+    "offVolume": false
+  },
+  "deploymentSafety": {
+    "replicas": 1,
+    "strategy": "Recreate",
+    "runtimeRestarts": 0,
+    "sourceHashesMatch": true,
+    "volumesAndBackupContainerPreserved": true,
+    "manualProductionJsonEdits": 0,
+    "priceEngineSourceChanged": false
+  },
+  "rolloutNote": "Initial 40-second wait expired; read-only follow-up confirmed ready at 03:16:53UTC with no restarts. Image patch was not repeated.",
+  "networkProtectionScope": "Explicit Cloudflare DNS1001/409 read retries and stable error text; ordinary409 and mutation requests are not blindly replayed. Does not claim upstream DNS faults cannot recur."
 }
