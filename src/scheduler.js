@@ -44,16 +44,18 @@ export function runOnce(shop, { now = Date.now(), token = getToken(shop), setSta
     const todo = allItems(state)
       .filter((it) => it.state === 'approved' && it.shopifyId)
       .map((it) => ({ it, want: desiredPublishStatus(it, camps, now, { colState: state.colState }) }))
-      .filter(({ it, want }) => it.syncedStatus !== want);
+      .filter(({ it, want }) => it.syncedStatus !== want || (it.kind === 'pin' && it.syncError));
 
     const changes = [], failures = [];
     if (todo.length && !token) failures.push({ id: null, message: '没有店铺授权(请在 Shopify 后台打开一次 app)' });
     else {
       for (const { it, want } of todo) {
         try {
-          await setStatus({ shop, token }, it.shopifyId, want);
-          it.syncedStatus = want; it.syncedAt = now; it.syncError = null;
-          changes.push({ kind: it.kind, id: it.id, title: titleOf(it), to: want });
+          const changedStatus = it.syncedStatus !== want;
+          if (it.kind === 'pin' && it.syncError) await syncItem({ shop, token }, state, it, { gql, now });
+          else { await setStatus({ shop, token }, it.shopifyId, want); it.syncedStatus = want; it.syncedAt = now; it.syncError = null; }
+          if (changedStatus) changes.push({ kind: it.kind, id: it.id, title: titleOf(it), to: want });
+          else appendLog(state, { at: now, action: 'sync', kind: 'pin', title: titleOf(it), note: '排序清单已重新写入店铺', by: '定时器' });
         } catch (e) {
           it.syncError = String(e.message || e);
           failures.push({ kind: it.kind, id: it.id, title: titleOf(it), message: it.syncError });
@@ -76,6 +78,7 @@ export function runOnce(shop, { now = Date.now(), token = getToken(shop), setSta
       extra.push(...pinEvents(state, col, now));
       // 这一轮刚发现有人在后台改了顺序(暂停接管)/ 重新接管了:排序计划在网站上的开关马上跟着变,不等下一分钟
       for (const it of (state.pins || []).filter((p) => p.state === 'approved' && p.shopifyId)) {
+        if (it.syncError) continue; // 整份内容写入失败时，不用一次状态切换掩盖错误。
         const want = desiredPublishStatus(it, camps, now, { colState: state.colState });
         if (it.syncedStatus === want) continue;
         try { await setStatus({ shop, token }, it.shopifyId, want); it.syncedStatus = want; it.syncedAt = now; it.syncError = null; }

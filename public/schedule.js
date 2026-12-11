@@ -4374,6 +4374,7 @@
     if (it.lastReject) notes.push(`<div class="note note--danger">上次的修改被退回:${esc(it.lastReject.note)}</div>`);
     if (it.note) notes.push(`<div class="note">${esc(it.note)}</div>`);
     if (MODE === 'live' && it.state === 'approved' && it.syncError) notes.push(`<div class="note note--danger">写进店铺时出错:${esc(it.syncError)}。${approver ? '点「保存修改」会重试。' : '请审核人处理。'}</div>`);
+    if (MODE === 'live' && it.state === 'approved' && it.syncWarning) notes.push(`<div class="note note--warn">${esc(it.syncWarning)}</div>`);
 
     $('#drawer').innerHTML = `
       <div class="drawer__h">

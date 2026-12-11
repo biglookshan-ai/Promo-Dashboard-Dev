@@ -49,6 +49,15 @@ export function createGraphqlClient({ fetchImpl = (...args) => globalThis.fetch(
           else { transport = true; throw err; }
         }
         if (!res.ok) {
+          // Cloudflare 的 DNS 1001 使用 HTTP409，不是 Shopify 的业务冲突。
+          // 只把明确识别的这类边缘故障纳入读取重试；普通409保持原处理。
+          if (res.status === 409 && (Number(json?.error_code) === 1001 || /^Error 1001: DNS resolution error/i.test(json?.title || ''))) {
+            const err = new Error('Shopify 域名解析暂时失败（Cloudflare 1001 / HTTP 409）');
+            err.code = 'CF_DNS_RESOLUTION'; err.retryable = true;
+            err.requestId = res.headers?.get?.('cf-ray') || json.instance || '';
+            console.warn(`[shopify] CF_DNS_RESOLUTION shop=${ctx.shop} status=409 request-id=${err.requestId}`);
+            throw err;
+          }
           const err = new Error(`GraphQL HTTP ${res.status}: ${JSON.stringify(json).slice(0, 400)}`);
           err.retryable = res.status >= 500 && res.status <= 504;
           throw err;

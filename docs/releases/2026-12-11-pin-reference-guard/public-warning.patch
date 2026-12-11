@@ -1,0 +1,4 @@
+--- a/public/schedule.js
++++ b/public/schedule.js
+@@ -4404,0 +4405 @@
++    if (MODE === 'live' && it.state === 'approved' && it.syncWarning) notes.push(`<div class="note note--warn">${esc(it.syncWarning)}</div>`);

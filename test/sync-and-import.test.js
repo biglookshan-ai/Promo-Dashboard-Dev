@@ -18,6 +18,7 @@ const T = Date.UTC(2026, 9, 1, 12), H = 3600_000, D = 24 * H;
 function fakeShopify() {
   const upserts = []; let n = 1;
   const gql = async (ctx, query, vars) => {
+    if (query.includes('nodes(ids: $ids)')) return { nodes: vars.ids.map((id) => ({ id })) };
     if (query.includes('metaobjectUpsert')) {
       upserts.push(vars);
       return { metaobjectUpsert: { metaobject: { id: `gid://shopify/Metaobject/${n++}`, handle: vars.handle.handle, capabilities: { publishable: { status: vars.metaobject.capabilities.publishable.status } } }, userErrors: [] } };

@@ -20,6 +20,21 @@ const fakeShopify = () => {
   return { calls, setStatus: async (ctx, id, status) => { calls.push({ id, status }); return status; } };
 };
 
+test('已是ACTIVE但有发布错误的排序清单重新写完整内容，失败不被切状态掩盖',async()=>{
+  const item={id:'retry-pin',kind:'pin',state:'approved',name:'Blazar',products:[{id:'1'}],hidden:[],collection:{id:'99'},shopifyId:'gid://shopify/Metaobject/7',syncedStatus:'ACTIVE',syncError:'missing resource'};
+  const empty=async()=>({applied:[],restored:[],holds:[],failures:[],skipped:[],sortOn:[],sortOff:[]});let writes=0;
+  seed({pins:[item],callouts:[],colState:{},sortFlags:{}});
+  const gql=async(ctx,q,v)=>{
+    if(q.includes('nodes(ids: $ids)'))return{nodes:v.ids.map(id=>({id}))};
+    assert.ok(q.includes('metaobjectUpsert'));writes++;return{metaobjectUpsert:{metaobject:{id:item.shopifyId,capabilities:{publishable:{status:'ACTIVE'}}},userErrors:[]}};
+  };
+  await runOnce(SHOP,{token:'x',now:T,themeBanners:null,collections:empty,gql,setStatus:async()=>assert.fail('不应仅切换状态')});
+  assert.equal(writes,1);assert.equal(store.load(SHOP).pins[0].syncError,null);
+  seed({pins:[{...item,syncedStatus:'DRAFT'}],callouts:[],colState:{},sortFlags:{}});
+  await runOnce(SHOP,{token:'x',now:T+60_000,themeBanners:null,collections:empty,gql:async()=>{throw Error('query offline')},setStatus:async()=>assert.fail('不应掩盖内容失败')});
+  assert.equal(store.load(SHOP).pins[0].syncError,'query offline');
+});
+
 test('Collection 持续失败反映在定时任务状态，下一轮成功后清除', async () => {
   seed({ pins: [], callouts: [], sortFlags: {}, colState: {} });
   const empty = () => ({ applied: [], restored: [], holds: [], failures: [], skipped: [], sortOn: [], sortOff: [] });

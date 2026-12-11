@@ -10,6 +10,23 @@ import { actionEvents } from './notifier.js';
 import { dispatch } from './notify-center.js';
 
 const locks = new Map();
+
+// 发布引用前只读核对。只从发送副本过滤明确已不存在的产品，保留用户清单。
+async function pinForPublish(ctx, it, gql) {
+  const gid = (p) => String(p.id).startsWith('gid://') ? String(p.id) : `gid://shopify/Product/${p.id}`;
+  const ids = [...new Set([...(it.products || []), ...(it.hidden || [])].map(gid))];
+  const found = new Set();
+  for (let i = 0; i < ids.length; i += 200) {
+    const part = ids.slice(i, i + 200);
+    const d = await gql(ctx, 'query($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { id } } }', { ids: part });
+    if (!Array.isArray(d?.nodes) || d.nodes.length !== part.length || d.nodes.some((n, j) => n !== null && n?.id !== part[j])) {
+      throw new Error('无法核对排序清单中的产品，未写入店铺，请稍后重试');
+    }
+    for (const n of d.nodes) if (n) found.add(n.id);
+  }
+  const missing = ['products', 'hidden'].flatMap((list) => (it[list] || []).filter((p) => !found.has(gid(p))).map((p) => ({ id: gid(p), title: p.title || gid(p), list })));
+  return { item: { ...it, products: (it.products || []).filter((p) => found.has(gid(p))), hidden: (it.hidden || []).filter((p) => found.has(gid(p))) }, missing };
+}
 export function withLock(shop, fn) {
   const prev = locks.get(shop) || Promise.resolve();
   const run = prev.catch(() => {}).then(fn);
@@ -47,8 +64,13 @@ export async function syncItem(ctx, state, it, { gql = graphql, now = Date.now()
   }
   const status = desiredPublishStatus(it, camps, now, { colState: state.colState });
   const prio = it.kind === 'campaign' ? effPriority(it, state.campaigns) : undefined; // 子活动自动比主活动优先
-  const r = await upsertItem(ctx, it, { status, win: effectiveWindow(it, camps), campaignGid, tabGids, prio }, gql);
+  const publish = it.kind === 'pin' ? await pinForPublish(ctx, it, gql) : { item: it };
+  const r = await upsertItem(ctx, publish.item, { status, win: effectiveWindow(it, camps), campaignGid, tabGids, prio }, gql);
   Object.assign(it, { shopifyId: r.id, syncedStatus: r.status, syncedAt: now, syncError: null });
+  if (it.kind === 'pin') {
+    it.missingProductRefs = publish.missing;
+    it.syncWarning = publish.missing.length ? `店里已查不到 ${publish.missing.length} 个产品，已跳过写入店铺；清单记录仍保留：${publish.missing.map((p) => `${p.list === 'hidden' ? '不显示名单' : '排序名单'}：${p.title}`).join('；')}` : null;
+  }
   if (it.kind === 'pmodule') {
     for (const old of (it.syncedTabIds || []).filter((x) => !tabGids.includes(x))) await removeEntry(ctx, old, gql).catch(() => {});
     it.syncedTabIds = tabGids;
