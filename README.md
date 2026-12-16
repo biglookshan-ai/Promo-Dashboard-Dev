@@ -1,5 +1,11 @@
 # promo-manager — CineGearPro 促销活动管理（嵌入式）
 
+## 发货信息中心独立登录
+
+[员工入口](https://sdx-cgp-dzvz8efs.sealosgzg.site/team) 只借用 Promo 的 Lark 授权和成员身份。src/dispatch-auth.js 在原登录路由之前处理专用请求，使用已登记的 Lark 回调，其他登录继续原流程。只认可本企业中按 open_id 匹配且已启用的成员，不通过姓名、邮件或测试模式授权。独立登录不会添加成员。
+
+货期后台通过一次性授权码及校验值换取独立会话。每次查询成员时重新核对状态和管理员权限。会话只保存在当前实例的内存中，12 小时后或 Promo 重启后须重新登录。多实例前须改用共享会话存储。修改域名时同步核对货期后台的固定地址。回归检查用 `node --test test/dispatch-auth.test.js`。
+
 嵌入式 Shopify admin app，用于可视化管理促销/活动数据模型：
 1. **数据盘点**（已实现）— 扫描 `product_activity_event` / `promotion_info` metaobject 与产品 metafield，核对迁移前的一致性问题。
 2. 数据模型重整 + 迁移（下一步）
